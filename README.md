@@ -3,8 +3,8 @@
 매일 챙기는 출석체크·퀴즈 정답을 한 화면에서 보고 체크할 수 있는 정적 웹페이지입니다.
 GitHub Pages로 무료 호스팅되며, `quiz.json`만 갱신하면 모든 기기에서 최신 정답으로 자동 반영됩니다.
 
-- **라이브 주소**: https://koyoungchoi.github.io/daily-attendance/
-- **저장소**: https://github.com/koyoungchoi/daily-attendance
+- **라이브 주소**: https://koyoungchoi.github.io/Ssosso/
+- **저장소**: https://github.com/koyoungchoi/Ssosso
 
 ## 구성
 
@@ -36,7 +36,7 @@ GitHub Pages로 무료 호스팅되며, `quiz.json`만 갱신하면 모든 기�
 ## 갱신 방법
 
 ```bash
-git clone https://github.com/koyoungchoi/daily-attendance.git
+git clone https://github.com/koyoungchoi/Ssosso.git
 # quiz.json 수정 후
 git add quiz.json && git commit -m "퀴즈 정답 갱신: YYYY-MM-DD" && git push
 ```
