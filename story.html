@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>스토리 조회 뷰어</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --green: #16A34A;
+    --green-soft: rgba(22, 163, 74, 0.12);
+    --amber: #D97706;
+    --amber-soft: rgba(217, 119, 6, 0.12);
+    --red: #DC2626;
+    --red-soft: rgba(220, 38, 38, 0.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, 0.08);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --green-soft: rgba(74, 222, 128, 0.16);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --red: #F87171;
+      --red-soft: rgba(248, 113, 113, 0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    padding: 4px 4px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .sub-top {
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+  }
+  .search-form {
+    display: flex;
+    gap: 8px;
+  }
+  .input-box {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 0 14px;
+    min-height: 48px;
+  }
+  .input-box:focus-within {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  .at {
+    color: var(--quiet);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  input {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    width: 100%;
+    outline: none;
+  }
+  input::placeholder { color: var(--faint); font-weight: 400; }
+  .btn-main {
+    border: none;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0 18px;
+    min-height: 48px;
+    border-radius: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out;
+  }
+  .btn-main:active { transform: scale(0.97); }
+  .profile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .handle {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .checked-at {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 3px;
+  }
+  .badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .badge.public { background: var(--green-soft); color: var(--green); }
+  .badge.fail { background: var(--amber-soft); color: var(--amber); }
+  .badge.pending { background: var(--fill); color: var(--quiet); }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-box {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .stat-lbl {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-bottom: 4px;
+  }
+  .stat-val {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .stat-note {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 4px;
+  }
+  .media-empty {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 20px 16px;
+    text-align: center;
+    color: var(--quiet);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .action-link {
+    flex: 1;
+    min-width: 130px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: 14px;
+    background: var(--key);
+    color: var(--on-key);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: transform 120ms ease-out;
+  }
+  .action-link.secondary {
+    background: var(--fill);
+    color: var(--text);
+  }
+  .action-link:active { transform: scale(0.97); }
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 14px;
+    min-height: 38px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .chip:active { transform: scale(0.96); }
+  .note {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.55;
+    padding: 0 4px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>스토리 조회 뷰어</h1>
+    <span class="sub-top">StorySaver.net 기반</span>
+  </header>
+
+  <section class="card">
+    <form class="search-form" id="searchForm">
+      <div class="input-box">
+        <span class="at">@</span>
+        <input id="usernameInput" type="text" placeholder="인스타그램 아이디 입력" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <button class="btn-main" type="submit">조회</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="profile-head">
+      <div>
+        <div class="handle" id="resultHandle">@psy_0811</div>
+        <div class="checked-at" id="checkedAt">2026-12-20 00:16 확인 기준</div>
+      </div>
+      <span class="badge public" id="profileBadge">공개 프로필</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-lbl">현재 스토리</div>
+        <div class="stat-val" id="storyCount">0개</div>
+        <div class="stat-note" id="storyNote">올라온 스토리 없음</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-lbl">하이라이트</div>
+        <div class="stat-val" id="highlightCount">조회 실패</div>
+        <div class="stat-note" id="highlightNote">StorySaver 로딩 지연</div>
+      </div>
+    </div>
+
+    <div class="media-empty" id="emptyMsg">
+      현재 표시할 스토리·하이라이트 파일이 없어요.<br>
+      아래 버튼으로 <strong>StorySaver.net</strong>에서 직접 조회해 보세요.
+    </div>
+
+    <div class="actions">
+      <a class="action-link" href="https://www.storysaver.net/en" id="openSaverDirect" target="_blank" rel="noopener">StorySaver에서 직접 조회</a>
+      <a class="action-link secondary" href="https://www.storysaver.net/en" id="openSaver" target="_blank" rel="noopener">StorySaver 열기</a>
+    </div>
+    <div class="actions" style="margin-top:8px;">
+      <a class="action-link secondary" href="https://www.instagram.com/psy_0811/" id="openInsta" target="_blank" rel="noopener">인스타그램 프로필 열기</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">최근 조회한 아이디</div>
+    <div class="chips" id="historyChips"></div>
+  </section>
+
+  <p class="note">
+    안내: 이 페이지는 StorySaver.net의 실제 조회 결과 상태를 기록해 보여주는 뷰어예요. 타인의 사진·영상을 자동으로 수집해 저장하지 않고, 직접 확인하실 수 있도록 StorySaver.net 바로가기 링크를 제공합니다.
+  </p>
+</div>
+
+<script>
+(function () {
+  var DEFAULT_HANDLE = 'psy_0811';
+  var DEFAULT_RECORD = {
+    handle: 'psy_0811',
+    checked_at: '2026-12-20 00:16 확인 기준',
+    visibility: 'public',
+    visibility_label: '공개 프로필',
+    story_count: '0개',
+    story_note: '올라온 스토리 없음',
+    highlight_count: '조회 실패',
+    highlight_note: 'StorySaver 로딩 지연',
+    message: '현재 표시할 스토리·하이라이트 파일이 없어요.\n아래 버튼으로 StorySaver.net에서 직접 조회해 보세요.'
+  };
+
+  function cleanHandle(raw) {
+    return (raw || '').trim().replace(/^@+/, '').replace(/\s+/g, '');
+  }
+
+  function getHistory() {
+    try {
+      var arr = JSON.parse(localStorage.getItem('sv_history') || '[]');
+      if (Array.isArray(arr) && arr.length) return arr;
+    } catch (e) {}
+    return [DEFAULT_HANDLE];
+  }
+
+  function saveHistory(handle) {
+    var list = getHistory().filter(function (h) { return h.toLowerCase() !== handle.toLowerCase(); });
+    list.unshift(handle);
+    if (list.length > 8) list = list.slice(0, 8);
+    localStorage.setItem('sv_history', JSON.stringify(list));
+  }
+
+  function getRecord(handle) {
+    try {
+      var raw = localStorage.getItem('sv_record_' + handle.toLowerCase());
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    if (handle.toLowerCase() === DEFAULT_HANDLE) return DEFAULT_RECORD;
+    return {
+      handle: handle,
+      checked_at: '조회 전',
+      visibility: 'pending',
+      visibility_label: '확인 대기',
+      story_count: '-',
+      story_note: '아직 조회하지 않음',
+      highlight_count: '-',
+      highlight_note: '아래 버튼으로 직접 조회',
+      message: '아직 조회 기록이 없는 아이디예요.\n아래 "StorySaver에서 직접 조회" 버튼으로 StorySaver.net에서 확인해 보세요.'
+    };
+  }
+
+  function render(handle, persist) {
+    var h = cleanHandle(handle) || DEFAULT_HANDLE;
+    if (persist) localStorage.setItem('sv_current', h);
+    document.getElementById('usernameInput').value = h;
+
+    var rec = getRecord(h);
+    document.getElementById('resultHandle').textContent = '@' + rec.handle;
+    document.getElementById('checkedAt').textContent = rec.checked_at;
+
+    var badge = document.getElementById('profileBadge');
+    badge.textContent = rec.visibility_label;
+    badge.className = 'badge ' + (rec.visibility || 'pending');
+
+    document.getElementById('storyCount').textContent = rec.story_count;
+    document.getElementById('storyNote').textContent = rec.story_note;
+    document.getElementById('highlightCount').textContent = rec.highlight_count;
+    document.getElementById('highlightNote').textContent = rec.highlight_note;
+    document.getElementById('emptyMsg').textContent = rec.message;
+    document.getElementById('emptyMsg').style.whiteSpace = 'pre-line';
+
+    document.getElementById('openInsta').setAttribute('href', 'https://www.instagram.com/' + encodeURIComponent(rec.handle) + '/');
+
+    var chips = document.getElementById('historyChips');
+    chips.innerHTML = '';
+    getHistory().forEach(function (item) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip' + (item.toLowerCase() === h.toLowerCase() ? ' active' : '');
+      btn.textContent = '@' + item;
+      btn.addEventListener('click', function () {
+        render(item, true);
+      });
+      chips.appendChild(btn);
+    });
+  }
+
+  document.getElementById('searchForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var h = cleanHandle(document.getElementById('usernameInput').value);
+    if (!h) return;
+    saveHistory(h);
+    render(h, true);
+  });
+
+  var current = localStorage.getItem('sv_current') || DEFAULT_HANDLE;
+  render(current, false);
+})();
+</script>
+</body>
+</html>
