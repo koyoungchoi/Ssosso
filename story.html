@@ -18,8 +18,6 @@
     --green-soft: rgba(22, 163, 74, 0.12);
     --amber: #D97706;
     --amber-soft: rgba(217, 119, 6, 0.12);
-    --red: #DC2626;
-    --red-soft: rgba(220, 38, 38, 0.12);
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -35,8 +33,6 @@
       --green-soft: rgba(74, 222, 128, 0.16);
       --amber: #FBBF24;
       --amber-soft: rgba(251, 191, 36, 0.16);
-      --red: #F87171;
-      --red-soft: rgba(248, 113, 113, 0.16);
     }
   }
   * { box-sizing: border-box; }
@@ -128,6 +124,11 @@
     transition: transform 120ms ease-out;
   }
   .btn-main:active { transform: scale(0.97); }
+  .search-hint {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 10px;
+  }
   .profile-head {
     display: flex;
     align-items: center;
@@ -139,6 +140,8 @@
     font-size: 20px;
     font-weight: 700;
     letter-spacing: -0.02em;
+    user-select: text;
+    -webkit-user-select: text;
   }
   .checked-at {
     font-size: 12px;
@@ -188,7 +191,8 @@
     text-align: center;
     color: var(--quiet);
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.55;
+    white-space: pre-line;
   }
   .actions {
     display: flex;
@@ -217,118 +221,168 @@
     color: var(--text);
   }
   .action-link:active { transform: scale(0.97); }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
   .section-title {
     font-size: 15px;
     font-weight: 700;
-    margin-bottom: 10px;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--quiet);
   }
   .chips {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
+  .chip-wrap {
+    display: inline-flex;
+    align-items: center;
+    background: var(--fill);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .chip-wrap.active {
+    background: var(--key);
+  }
   .chip {
     border: none;
-    background: var(--fill);
+    background: transparent;
     color: var(--text);
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
-    padding: 0 14px;
+    padding: 0 12px 0 14px;
     min-height: 38px;
-    border-radius: 999px;
     cursor: pointer;
-    transition: transform 120ms ease-out;
   }
-  .chip.active {
-    background: var(--key);
+  .chip-wrap.active .chip {
     color: var(--on-key);
   }
-  .chip:active { transform: scale(0.96); }
+  .chip-del {
+    border: none;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 0 10px 0 2px;
+    min-height: 38px;
+    cursor: pointer;
+  }
+  .chip-wrap.active .chip-del {
+    color: rgba(255, 255, 255, 0.72);
+  }
+  @media (prefers-color-scheme: dark) {
+    .chip-wrap.active .chip-del {
+      color: rgba(17, 18, 20, 0.65);
+    }
+  }
+  .empty-history {
+    font-size: 13px;
+    color: var(--quiet);
+  }
   .note {
     font-size: 12px;
     color: var(--quiet);
     line-height: 1.55;
     padding: 0 4px;
   }
+  .hidden { display: none; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>스토리 조회 뷰어</h1>
-    <span class="sub-top">StorySaver.net 기반</span>
+    <span class="sub-top">범용 검색 · StorySaver 연동</span>
   </header>
 
   <section class="card">
     <form class="search-form" id="searchForm">
       <div class="input-box">
         <span class="at">@</span>
-        <input id="usernameInput" type="text" placeholder="인스타그램 아이디 입력" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <input id="usernameInput" type="text" placeholder="조회할 인스타그램 아이디 입력" autocomplete="off" autocapitalize="none" spellcheck="false">
       </div>
       <button class="btn-main" type="submit">조회</button>
     </form>
+    <div class="search-hint">어떤 공개 계정이든 아이디를 입력하면 바로 목록에 추가하고 열어볼 수 있어요.</div>
   </section>
 
-  <section class="card">
+  <section class="card hidden" id="resultCard">
     <div class="profile-head">
       <div>
-        <div class="handle" id="resultHandle">@psy_0811</div>
-        <div class="checked-at" id="checkedAt">2026-12-20 00:16 확인 기준</div>
+        <div class="handle" id="resultHandle">@</div>
+        <div class="checked-at" id="checkedAt"></div>
       </div>
-      <span class="badge public" id="profileBadge">공개 프로필</span>
+      <span class="badge pending" id="profileBadge">확인 대기</span>
     </div>
 
     <div class="stats">
       <div class="stat-box">
         <div class="stat-lbl">현재 스토리</div>
-        <div class="stat-val" id="storyCount">0개</div>
-        <div class="stat-note" id="storyNote">올라온 스토리 없음</div>
+        <div class="stat-val" id="storyCount">-</div>
+        <div class="stat-note" id="storyNote"></div>
       </div>
       <div class="stat-box">
         <div class="stat-lbl">하이라이트</div>
-        <div class="stat-val" id="highlightCount">조회 실패</div>
-        <div class="stat-note" id="highlightNote">StorySaver 로딩 지연</div>
+        <div class="stat-val" id="highlightCount">-</div>
+        <div class="stat-note" id="highlightNote"></div>
       </div>
     </div>
 
-    <div class="media-empty" id="emptyMsg">
-      현재 표시할 스토리·하이라이트 파일이 없어요.<br>
-      아래 버튼으로 <strong>StorySaver.net</strong>에서 직접 조회해 보세요.
-    </div>
+    <div class="media-empty" id="emptyMsg"></div>
 
     <div class="actions">
       <a class="action-link" href="https://www.storysaver.net/en" id="openSaverDirect" target="_blank" rel="noopener">StorySaver에서 직접 조회</a>
       <a class="action-link secondary" href="https://www.storysaver.net/en" id="openSaver" target="_blank" rel="noopener">StorySaver 열기</a>
     </div>
     <div class="actions" style="margin-top:8px;">
-      <a class="action-link secondary" href="https://www.instagram.com/psy_0811/" id="openInsta" target="_blank" rel="noopener">인스타그램 프로필 열기</a>
+      <a class="action-link secondary" href="https://www.instagram.com/" id="openInsta" target="_blank" rel="noopener">인스타그램 프로필 열기</a>
+    </div>
+  </section>
+
+  <section class="card" id="welcomeCard">
+    <div class="media-empty">
+      위 검색창에 확인하고 싶은 인스타그램 아이디를 입력해 주세요.
+      아이디를 길게 눌러 복사하거나, 아래 최근 기록을 눌러 바로 열 수 있어요.
+    </div>
+    <div class="actions">
+      <a class="action-link secondary" href="https://www.storysaver.net/en" target="_blank" rel="noopener">StorySaver 바로 열기</a>
     </div>
   </section>
 
   <section class="card">
-    <div class="section-title">최근 조회한 아이디</div>
+    <div class="section-head">
+      <span class="section-title">최근 조회한 아이디</span>
+      <span class="section-sub">누르면 바로 선택</span>
+    </div>
     <div class="chips" id="historyChips"></div>
   </section>
 
   <p class="note">
-    안내: 이 페이지는 StorySaver.net의 실제 조회 결과 상태를 기록해 보여주는 뷰어예요. 타인의 사진·영상을 자동으로 수집해 저장하지 않고, 직접 확인하실 수 있도록 StorySaver.net 바로가기 링크를 제공합니다.
+    안내: 이 뷰어는 정적 화면이라 불특정 계정의 스토리를 서버 없이 자동으로 수집하지 못합니다. 대신 여러 공개 계정을 편하게 검색·관리하고, StorySaver.net 및 인스타그램 프로필로 바로 이동할 수 있도록 구성했습니다.
   </p>
 </div>
 
 <script>
 (function () {
-  var DEFAULT_HANDLE = 'psy_0811';
-  var DEFAULT_RECORD = {
-    handle: 'psy_0811',
-    checked_at: '2026-12-20 00:16 확인 기준',
-    visibility: 'public',
-    visibility_label: '공개 프로필',
-    story_count: '0개',
-    story_note: '올라온 스토리 없음',
-    highlight_count: '조회 실패',
-    highlight_note: 'StorySaver 로딩 지연',
-    message: '현재 표시할 스토리·하이라이트 파일이 없어요.\n아래 버튼으로 StorySaver.net에서 직접 조회해 보세요.'
+  var KNOWN_RECORDS = {
+    psy_0811: {
+      handle: 'psy_0811',
+      checked_at: '2026-12-20 00:16 확인 기준',
+      visibility: 'public',
+      visibility_label: '공개 프로필',
+      story_count: '0개',
+      story_note: '올라온 스토리 없음',
+      highlight_count: '조회 실패',
+      highlight_note: 'StorySaver 로딩 지연',
+      message: '현재 표시할 스토리·하이라이트 파일이 없어요.\n아이디(@psy_0811)를 길게 눌러 복사한 뒤 아래 "StorySaver에서 직접 조회" 버튼으로 StorySaver.net에서 확인해 보세요.'
+    }
   };
 
   function cleanHandle(raw) {
@@ -336,42 +390,115 @@
   }
 
   function getHistory() {
-    try {
-      var arr = JSON.parse(localStorage.getItem('sv_history') || '[]');
-      if (Array.isArray(arr) && arr.length) return arr;
-    } catch (e) {}
-    return [DEFAULT_HANDLE];
+    var saved = localStorage.getItem('sv_history');
+    if (saved) {
+      try {
+        var arr = JSON.parse(saved);
+        if (Array.isArray(arr)) return arr;
+      } catch (e) {}
+    }
+    return ['psy_0811'];
   }
 
-  function saveHistory(handle) {
-    var list = getHistory().filter(function (h) { return h.toLowerCase() !== handle.toLowerCase(); });
-    list.unshift(handle);
-    if (list.length > 8) list = list.slice(0, 8);
+  function saveHistoryList(list) {
     localStorage.setItem('sv_history', JSON.stringify(list));
   }
 
+  function addHistory(handle) {
+    var list = getHistory().filter(function (h) { return h.toLowerCase() !== handle.toLowerCase(); });
+    list.unshift(handle);
+    if (list.length > 12) list = list.slice(0, 12);
+    saveHistoryList(list);
+  }
+
+  function removeHistory(handle) {
+    var list = getHistory().filter(function (h) { return h.toLowerCase() !== handle.toLowerCase(); });
+    saveHistoryList(list);
+    var cur = localStorage.getItem('sv_current') || '';
+    if (cur.toLowerCase() === handle.toLowerCase()) {
+      localStorage.removeItem('sv_current');
+      render('');
+      return;
+    }
+    render(cur);
+  }
+
   function getRecord(handle) {
+    var key = handle.toLowerCase();
     try {
-      var raw = localStorage.getItem('sv_record_' + handle.toLowerCase());
+      var raw = localStorage.getItem('sv_record_' + key);
       if (raw) return JSON.parse(raw);
     } catch (e) {}
-    if (handle.toLowerCase() === DEFAULT_HANDLE) return DEFAULT_RECORD;
+    if (KNOWN_RECORDS[key]) return KNOWN_RECORDS[key];
     return {
       handle: handle,
-      checked_at: '조회 전',
+      checked_at: '직접 조회 대기',
       visibility: 'pending',
       visibility_label: '확인 대기',
       story_count: '-',
-      story_note: '아직 조회하지 않음',
+      story_note: '아직 조회 기록 없음',
       highlight_count: '-',
-      highlight_note: '아래 버튼으로 직접 조회',
-      message: '아직 조회 기록이 없는 아이디예요.\n아래 "StorySaver에서 직접 조회" 버튼으로 StorySaver.net에서 확인해 보세요.'
+      highlight_note: 'StorySaver에서 직접 확인',
+      message: '아직 저장된 조회 기록이 없는 아이디예요.\n위 아이디(@' + handle + ')를 길게 눌러 복사한 뒤 아래 "StorySaver에서 직접 조회" 버튼으로 StorySaver.net에서 확인해 보세요.'
     };
   }
 
-  function render(handle, persist) {
-    var h = cleanHandle(handle) || DEFAULT_HANDLE;
-    if (persist) localStorage.setItem('sv_current', h);
+  function renderChips(activeHandle) {
+    var chips = document.getElementById('historyChips');
+    chips.innerHTML = '';
+    var list = getHistory();
+    if (!list.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-history';
+      empty.textContent = '아직 조회한 아이디가 없어요.';
+      chips.appendChild(empty);
+      return;
+    }
+    list.forEach(function (item) {
+      var wrap = document.createElement('div');
+      var isActive = activeHandle && item.toLowerCase() === activeHandle.toLowerCase();
+      wrap.className = 'chip-wrap' + (isActive ? ' active' : '');
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip';
+      btn.textContent = '@' + item;
+      btn.addEventListener('click', function () {
+        localStorage.setItem('sv_current', item);
+        render(item);
+      });
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'chip-del';
+      del.textContent = '×';
+      del.setAttribute('aria-label', item + ' 삭제');
+      del.addEventListener('click', function (e) {
+        e.stopPropagation();
+        removeHistory(item);
+      });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(del);
+      chips.appendChild(wrap);
+    });
+  }
+
+  function render(handle) {
+    var h = cleanHandle(handle);
+    var resultCard = document.getElementById('resultCard');
+    var welcomeCard = document.getElementById('welcomeCard');
+
+    if (!h) {
+      resultCard.classList.add('hidden');
+      welcomeCard.classList.remove('hidden');
+      document.getElementById('usernameInput').value = '';
+      renderChips('');
+      return;
+    }
+
+    welcomeCard.classList.add('hidden');
+    resultCard.classList.remove('hidden');
     document.getElementById('usernameInput').value = h;
 
     var rec = getRecord(h);
@@ -387,34 +514,22 @@
     document.getElementById('highlightCount').textContent = rec.highlight_count;
     document.getElementById('highlightNote').textContent = rec.highlight_note;
     document.getElementById('emptyMsg').textContent = rec.message;
-    document.getElementById('emptyMsg').style.whiteSpace = 'pre-line';
 
     document.getElementById('openInsta').setAttribute('href', 'https://www.instagram.com/' + encodeURIComponent(rec.handle) + '/');
 
-    var chips = document.getElementById('historyChips');
-    chips.innerHTML = '';
-    getHistory().forEach(function (item) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'chip' + (item.toLowerCase() === h.toLowerCase() ? ' active' : '');
-      btn.textContent = '@' + item;
-      btn.addEventListener('click', function () {
-        render(item, true);
-      });
-      chips.appendChild(btn);
-    });
+    renderChips(h);
   }
 
   document.getElementById('searchForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var h = cleanHandle(document.getElementById('usernameInput').value);
     if (!h) return;
-    saveHistory(h);
-    render(h, true);
+    addHistory(h);
+    localStorage.setItem('sv_current', h);
+    render(h);
   });
 
-  var current = localStorage.getItem('sv_current') || DEFAULT_HANDLE;
-  render(current, false);
+  render(localStorage.getItem('sv_current') || '');
 })();
 </script>
 </body>
