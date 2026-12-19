@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-19",
+  "updated_at": "2026-12-19T12:00:00+09:00",
+  "note": "자정 직후 12월 20일 퀴즈는 아직 미공개라 12월 19일 기준입니다. 매일 오전 10시에 자동 갱신됩니다.",
+  "items": [
+    {
+      "id": "shinhan-super-sol",
+      "name": "신한 슈퍼SOL 출석퀴즈",
+      "hint": "오늘의 OX 퀴즈",
+      "answer": "O"
+    },
+    {
+      "id": "shinhan-baseball",
+      "name": "신한 SOL야구 쏠퀴즈",
+      "hint": "야구 상식 퀴즈",
+      "answer": "더스티 베이커"
+    },
+    {
+      "id": "shinhan-quizpang",
+      "name": "신한 SOL페이 퀴즈팡팡",
+      "hint": "포인트 추첨/적립",
+      "answer": "1,000명"
+    },
+    {
+      "id": "kakaopay-quiz",
+      "name": "카카오페이 퀴즈타임",
+      "hint": "유니클로 힌트",
+      "answer": "스웨터"
+    },
+    {
+      "id": "toss-daily",
+      "name": "토스 출석·만보기·행운퀴즈",
+      "hint": "앱 열어서 오늘 포인트 챙기기",
+      "answer": ""
+    },
+    {
+      "id": "kbpay-daily",
+      "name": "KB Pay 출석·오늘의 퀴즈",
+      "hint": "포인트리 적립",
+      "answer": ""
+    },
+    {
+      "id": "naverpay-daily",
+      "name": "네이버페이 매일 적립",
+      "hint": "클릭·출석 포인트",
+      "answer": ""
+    }
+  ]
+}
