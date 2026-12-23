@@ -265,6 +265,62 @@
   .tier-badge.s { background: var(--red-soft); color: var(--red); }
   .tier-badge.a { background: var(--amber-soft); color: var(--amber); }
   .tier-badge.sp { background: var(--green-soft); color: var(--green); }
+  .boss-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .boss-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .boss-name {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .boss-tag {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    flex-shrink: 0;
+  }
+  .boss-tag.pierce { background: var(--amber-soft); color: var(--amber); }
+  .boss-tag.cut { background: var(--red-soft); color: var(--red); }
+  .boss-tag.smash { background: var(--green-soft); color: var(--green); }
+  .boss-stat {
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .boss-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .boss-row strong { color: var(--text); }
+  .boss-row { color: var(--quiet); }
+  .boss-steps {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .boss-steps li { margin-bottom: 3px; }
   .links {
     display: flex;
     gap: 8px;
@@ -329,6 +385,7 @@
 
   <nav class="tabs" id="tabBar">
     <button class="tab active" data-tab="todo">지금 할 일</button>
+    <button class="tab" data-tab="bosses">보스 타워</button>
     <button class="tab" data-tab="crystal">크리스탈 · 정동석</button>
     <button class="tab" data-tab="soul">영혼 나무</button>
     <button class="tab" data-tab="island10">10번 섬</button>
@@ -344,6 +401,26 @@
     <div class="callout">
       <strong>핵심 팁:</strong> 지금은 <strong>① 판매 가격 보너스 Lv.3~5 → 최대 정동석(1K) → 두 번째 슬롯(2K)</strong> 순서로 가루 쓰고, <strong>② 남은 비밀 상자 29개</strong> 챙기면 가장 빨리 강해져요!
     </div>
+  </div>
+
+  <div class="panel" id="panel-bosses">
+    <section class="card">
+      <div class="sec-title">보스 타워 기본 규칙</div>
+      <ul class="bullet-list">
+        <li><strong>도전은 무료, 티켓은 레이드 전용!</strong> 이미 깬 보스만 레이드가 열리고, 레이드는 장비·복사본만 주고 영혼은 안 줘요.</li>
+        <li><strong>빨간 아이콘 = 보스 공격 유형</strong> (여기에 맞춰 방어구 선택). 약점(저항)은 전원 0%라 무기는 기믹 매칭이 핵심이에요.</li>
+        <li><strong>5초 룰:</strong> 모든 보스는 5초 이상 안 때리면 초당 최대 체력의 5%씩 회복해요.</li>
+        <li><strong>추천 공략 순서:</strong> 용암 게 → 바이킹 → 슬라임 킹 → 광전사 → 뱀파이어 왕 → 리치</li>
+      </ul>
+    </section>
+
+    <div class="filter-row" id="bossFilter">
+      <button class="chip active" data-bfilter="all">전체 6종</button>
+      <button class="chip" data-bfilter="open">기본 3종</button>
+      <button class="chip" data-bfilter="unlock">해금 3종</button>
+    </div>
+
+    <div id="bossList" style="display:flex;flex-direction:column;gap:12px;"></div>
   </div>
 
   <div class="panel" id="panel-crystal">
@@ -519,6 +596,136 @@
     renderTiers(chip.dataset.type);
   });
 
+  var BOSSES = [
+    {
+      group: 'open',
+      name: '1. 원시 용암 게',
+      arena: '바다 투기장 · 난이도 23/28',
+      atk: '관통 공격',
+      atkCls: 'pierce',
+      stats: '기본 HP 3.82M · 타격 64.4K · 번개 피해 +25%',
+      gimmick: '때릴 때마다 충전 1 적립, 10충전(정예 7충전) 후 3초 뒤 폭발(평타 15배). 감전 소모 시 충전 -1 + 5초간 재생 500%.',
+      weapon: '신비한 망치 + 맹독 해머 (또는 맹독 해머 1자루만 + 빈 슬롯). 단검 등 빠른 다단히트 금지!',
+      armor: '관통 방어 투구·방패 (룬키퍼 얼굴·보루 / 그레이브아이 바이저·아이기스)',
+      steps: [
+        '첫 타격 전까지 사슬에 묶여 있으니 자리를 먼저 잡기.',
+        '한 방 강한 망치로 치며 타격 횟수 세기 — 10번째 직후 폭발 원 밖으로 빠졌다 5초 안에 복귀.',
+        '폭발할 때마다 범위가 넓어지니 매번 더 멀리 피하기.'
+      ]
+    },
+    {
+      group: 'open',
+      name: '2. 바이킹 (3인조)',
+      arena: '북부 투기장 · 난이도 19/28',
+      atk: '강타 공격',
+      atkCls: 'smash',
+      stats: '기본 HP 46.57M · 타격 831.9K · 분노 연동 약점',
+      gimmick: '한 명 죽을 때마다 생존자 피해 +20%, 마지막 바이킹은 유령 부활(정예는 전원 유령). 우리 분노 레벨당 최대 체력 +25% & 무기 피해에 최대 체력의 1% 추가.',
+      weapon: '공허의 절단기 + 박쥐 식칼(레벨업 시 체력 15% 회복 + 7초간 강타 방어 15%) 등 베기 도끼. 분노 2칸 이상 필수!',
+      armor: '강타 방어 (톱니장인 갑옷·가면, 신성 철 징, 잿불 코어) + 최대 체력 세팅',
+      steps: [
+        '세 방향 포위를 피하도록 경기장 구석에 서기.',
+        '아무도 죽이기 전에 첫 분노 게이지부터 채우기.',
+        '중앙 바위를 끼고 한 명씩 떼어 잡고, 유령 부활 모션 때 바로 딜 넣기.'
+      ]
+    },
+    {
+      group: 'open',
+      name: '3. 슬라임 킹',
+      arena: '바다 투기장 · 난이도 10/28',
+      atk: '베기 공격',
+      atkCls: 'cut',
+      stats: '기본 HP 651.79M · 타격 12.75M · 총 7마리 분열',
+      gimmick: '사망 시 더 강한 2마리로 분열(최대 2회, 정예 3회). 모든 슬라임이 표식을 공유하며 표식당 흡혈 +10%.',
+      weapon: '관통 무기(표식용): 맹독 파편(1자루+빈 슬롯) · 심연의 발톱 · 환영의 송곳니. 영혼 나무 슬라임 표식 노드 추천.',
+      armor: '베기 방어 + 흡혈: 돌의 속박(베기 방어 +25% & 흡혈 +30%), 플레어 계열',
+      steps: [
+        '첫 슬라임에 표식을 최대한 쌓아 두기(분열 후 공유됨).',
+        '분열 덩어리가 날아가는 곳으로 미리 달려가 프리 히트.',
+        '한 마리를 나와 나머지 사이에 두어 1:1 각을 만들고, 5초 이상 쉬지 않기.'
+      ]
+    },
+    {
+      group: 'unlock',
+      name: '4. 악마의 광전사',
+      arena: '북부 투기장 · 난이도 6/28',
+      atk: '강타 공격',
+      atkCls: 'smash',
+      stats: '기본 HP 1.74B · 타격 8.68M · 영혼 나무 해금',
+      gimmick: '초당 분노 10 획득(60/150/300/500 구간마다 피해·속도 폭증). 우리 분노 레벨이 오를 때마다 보스 분노 20% 감소!',
+      weapon: '베기 도끼 2~3자루: 공허의 절단기(타격당 분노 +5) · 혼돈의 약탈자 · 화염 절단기 · 박쥐 식칼. 맹독 해머 1자루 빌드 금지!',
+      armor: '강타 방어 + 흡혈(재생 비추천): 톱니장인 갑옷 · 잿불 코어 · 가시 돔 · 심연의 아가리',
+      steps: [
+        '도끼로 쉬지 않고 때려 우리 분노 레벨업 → 보스 분노 깎기.',
+        '영혼 나무에서 "분노 감소" 노드를 1순위로 찍기.',
+        '가장자리에서 멈추면 분노만 쌓이고 5초 후 체력까지 차니 계속 붙어 싸우기.'
+      ]
+    },
+    {
+      group: 'unlock',
+      name: '5. 뱀파이어 왕',
+      arena: '언데드 투기장 · 난이도 4/28',
+      atk: '관통 공격',
+      atkCls: 'pierce',
+      stats: '기본 HP 3.13B · 타격 11.83M · 영혼 나무 해금',
+      gimmick: '8초마다 사도 4명(정예 6명) 소환. 중앙 도달 시 1명당 체력 10% 회복 + 피해 50% 증가(4명이면 40% 회복!). 사도 첫 타 +100%, 번개는 전체 적중.',
+      weapon: '번개 망치: 신비한 망치(12%) + 비전/타이탄 해머(8%) + 맹독 해머(6렙↑, 빈 슬롯당 +4%) + 진홍 천둥(번개 2배). 도끼는 빼기!',
+      armor: '관통 방어: 룬키퍼 얼굴·보루(치명타 12% 확률 무시, 리치 드랍) / 그레이브아이 바이저·아이기스',
+      steps: [
+        '왕을 중앙이 아니라 사도가 나오는 쪽으로 유인하기.',
+        '새 사도에게 첫 타(2배) + 번개 광역으로 한 번에 정리.',
+        '3명 이상 중앙에 닿았으면 강화 끝날 때까지 5초 미만으로만 잠깐 빠지기.'
+      ]
+    },
+    {
+      group: 'unlock',
+      name: '6. 리치',
+      arena: '언데드 투기장 · 난이도 1/28',
+      atk: '베기 공격',
+      atkCls: 'cut',
+      stats: '기본 HP 8.94B · 타격 10.09M · 영혼 나무 해금',
+      gimmick: '직접 공격 없이 1.4초마다 해골 소환(5초마다 진화). 해골 사망 시 33% 확률로 리치에 표식(상한 초과 치명타 +1%/개).',
+      weapon: '빠른 해골 정리: 환영의 날 · 환영의 송곳니 · 심연의 발톱 · 관통 단검 (또는 맹독 해머 + 그레이브아이 아이기스)',
+      armor: '베기 방어 + 흡혈(재생보다 유리): 돌의 속박 · 태양바퀴 왕관 · 플레어 계열',
+      steps: [
+        '리치를 쫓아다니지 말고, 어린 해골을 1단계일 때 바로 처치해 표식 쌓기.',
+        '해골 처리 틈틈이 리치 타격(5초 룰 유지).',
+        '구석에 몰리면 벽을 따라 빠져나온 뒤 다시 어린 해골부터 정리하기.'
+      ]
+    }
+  ];
+
+  function renderBosses(filter) {
+    var el = document.getElementById('bossList');
+    el.innerHTML = '';
+    BOSSES.filter(function (b) { return filter === 'all' || b.group === filter; }).forEach(function (b) {
+      var card = document.createElement('section');
+      card.className = 'boss-card';
+      var stepsHtml = b.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+      card.innerHTML =
+        '<div class="boss-head">' +
+          '<div class="boss-name">' + b.name + '</div>' +
+          '<span class="boss-tag ' + b.atkCls + '">' + b.atk + '</span>' +
+        '</div>' +
+        '<div class="boss-stat">' + b.arena + ' · ' + b.stats + '</div>' +
+        '<div class="boss-grid">' +
+          '<div class="boss-row"><strong>기믹</strong> ' + b.gimmick + '</div>' +
+          '<div class="boss-row"><strong>무기</strong> ' + b.weapon + '</div>' +
+          '<div class="boss-row"><strong>방어구</strong> ' + b.armor + '</div>' +
+        '</div>' +
+        '<ol class="boss-steps">' + stepsHtml + '</ol>';
+      el.appendChild(card);
+    });
+  }
+
+  document.getElementById('bossFilter').addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    document.querySelectorAll('#bossFilter .chip').forEach(function (c) { c.classList.toggle('active', c === chip); });
+    renderBosses(chip.dataset.bfilter);
+  });
+
+  renderBosses('all');
   renderChecklist('todoList', TODOS);
   renderChecklist('chest10List', CHESTS_10);
   renderTiers('all');
