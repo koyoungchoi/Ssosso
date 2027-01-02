@@ -157,13 +157,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050506;
 #mapModal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,2,3,.82);
   pointer-events:auto;z-index:8;padding:12px}
 #mapModal.open{display:flex}
-#mapPanel{width:min(380px,94vw);max-height:94vh;display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:8px;
+#mapPanel{width:min(412px,95vw);max-height:95vh;display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:8px;
   background:rgba(9,9,11,.95);border:1px solid #5e4931;box-shadow:0 6px 30px rgba(0,0,0,.75),inset 0 0 0 1px rgba(58,49,39,.8)}
 #mapHead{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:#d6cec2;
   letter-spacing:.08em;padding:0 2px}
 .mhRight{display:flex;gap:5px;align-items:center}
 #mapWrap{display:flex;justify-content:center}
-#mapCanvas{display:block;width:min(76vw,316px);height:auto;aspect-ratio:1/1;border-radius:50%;background:#060608;
+#mapCanvas{display:block;width:min(84vw,350px);height:auto;aspect-ratio:1/1;border-radius:50%;background:#060608;
   box-shadow:0 0 0 1px #5e4931,0 6px 26px rgba(0,0,0,.7),inset 0 0 0 2px rgba(58,49,39,.6)}
 #mapInfo{display:flex;justify-content:space-between;font-size:9.5px;color:#8f8575;padding:0 3px;letter-spacing:.02em}
 #mapStat{color:#c99c58;font-weight:800}
@@ -618,9 +618,9 @@ const basins = [], crystals = [], chests = [], gates = [];
 
 /* ---------- island ground meshes (radial discs with rocky under-skirt) ---------- */
 const ISL_PAL = [
-  [0x1e2734, 0x2b3746, 0x3d4d60],   // Hoth · dark slate-blue snow
-  [0x20150d, 0x33221a, 0x46301f],   // Tatooine · burnt umber dark sand
-  [0x0e0b0c, 0x181316, 0x271b1b]    // Mustafar · near-black basalt
+  [0x252f3d, 0x33404f, 0x46586b],   // Hoth · dark slate-blue snow
+  [0x2a1c11, 0x3e2a1d, 0x523826],   // Tatooine · burnt umber dark sand
+  [0x141011, 0x1f181b, 0x2e2121]    // Mustafar · near-black basalt
 ];
 function buildIslandMesh(i) {
   const s = ISL[i];
@@ -3855,9 +3855,9 @@ function updateBoltLights() {
 
 /* ---------- FX / world / biome (Diablo-dark) ---------- */
 const BIOMES = [
-  { bg: 0x04070c, fog: 0x070a10, dens: 0.022, top: 0x020306, mid: 0x0a1018, bot: 0x04060a, hemiS: 0x3d5273, hemiG: 0x05070a, hemiI: 0.34, amb: 0x141c29, ambI: 0.16, moonC: 0x9fb8e8, moonI: 1.25, rimC: 0x5f7fc0, rimI: 0.45, heroC: 0x9dc4ff, heroI: 55 },
-  { bg: 0x0b0704, fog: 0x0f0906, dens: 0.022, top: 0x050201, mid: 0x2a1408, bot: 0x0a0604, hemiS: 0x8a5a34, hemiG: 0x120a05, hemiI: 0.36, amb: 0x2a1a10, ambI: 0.18, moonC: 0xffc48a, moonI: 1.45, rimC: 0xff8a45, rimI: 0.6, heroC: 0xffc58a, heroI: 52 },
-  { bg: 0x060303, fog: 0x0b0404, dens: 0.026, top: 0x030101, mid: 0x1a0705, bot: 0x070202, hemiS: 0x6a3524, hemiG: 0x0c0504, hemiI: 0.34, amb: 0x2a0e0a, ambI: 0.18, moonC: 0xff9a70, moonI: 1.05, rimC: 0xff5a2a, rimI: 0.55, heroC: 0xff9c70, heroI: 50 }
+  { bg: 0x04070c, fog: 0x070a10, dens: 0.022, top: 0x020306, mid: 0x0a1018, bot: 0x04060a, hemiS: 0x4a6388, hemiG: 0x070a0f, hemiI: 0.42, amb: 0x1a2434, ambI: 0.22, moonC: 0xa9c0ec, moonI: 1.9, rimC: 0x6f8fd0, rimI: 0.55, heroC: 0x9dc4ff, heroI: 58 },
+  { bg: 0x0b0704, fog: 0x0f0906, dens: 0.022, top: 0x050201, mid: 0x2a1408, bot: 0x0a0604, hemiS: 0x96633a, hemiG: 0x140b05, hemiI: 0.44, amb: 0x30200f, ambI: 0.24, moonC: 0xffc48a, moonI: 2.0, rimC: 0xff8a45, rimI: 0.65, heroC: 0xffc58a, heroI: 56 },
+  { bg: 0x060303, fog: 0x0b0404, dens: 0.026, top: 0x030101, mid: 0x1a0705, bot: 0x070202, hemiS: 0x7a4030, hemiG: 0x0e0605, hemiI: 0.42, amb: 0x301410, ambI: 0.24, moonC: 0xff9a70, moonI: 1.6, rimC: 0xff5a2a, rimI: 0.6, heroC: 0xff9c70, heroI: 54 }
 ];
 const curBio = {
   bg: new THREE.Color(BIOMES[0].bg), fog: new THREE.Color(BIOMES[0].fog), top: new THREE.Color(BIOMES[0].top), mid: new THREE.Color(BIOMES[0].mid), bot: new THREE.Color(BIOMES[0].bot),
@@ -4239,7 +4239,7 @@ function drawRadar() {
   const Rx = -Fz, Rz = Fx;
   const toR = (wx, wz) => { const dx = wx - hero.x, dz = wz - hero.z; return [cx + (dx * Rx + dz * Rz) * sc, cy - (dx * Fx + dz * Fz) * sc]; };
   const rotR = (yaw) => { const vx = Math.sin(yaw), vz = Math.cos(yaw); return Math.atan2(vx * Rx + vz * Rz, (vx * Fx + vz * Fz)); };
-  const iconK = S / 148;
+  const iconK = S / 148 * 1.85;
   // islands
   for (let i = 0; i < 3; i++) {
     const s = ISL[i]; const d = Math.hypot(s.cx - hero.x, s.cz - hero.z);
@@ -4259,17 +4259,17 @@ function drawRadar() {
     c.setLineDash([]);
   }
   // basins
-  for (const b of basins) { const p = toR(b.x, b.z); if (Math.hypot(p[0] - cx, p[1] - cy) > R + 10) continue; drawBasinIcon(c, p[0], p[1], 6.2 * iconK, realTime); }
+  for (const b of basins) { const p = toR(b.x, b.z); if (Math.hypot(p[0] - cx, p[1] - cy) > R + 12) continue; drawBasinIcon(c, p[0], p[1], 6.2 * iconK, realTime); }
   // crystals
-  for (const cr of crystals) { const p = toR(cr.x, cr.z); if (Math.hypot(p[0] - cx, p[1] - cy) > R + 8) continue; drawCrystalIcon(c, p[0], p[1], 5.6 * iconK, cr.alive, realTime); }
+  for (const cr of crystals) { const p = toR(cr.x, cr.z); if (Math.hypot(p[0] - cx, p[1] - cy) > R + 8) continue; drawCrystalIcon(c, p[0], p[1], 5.4 * iconK, cr.alive, realTime); }
   // chests
-  for (const ch of chests) { const p = toR(ch.x, ch.z); if (Math.hypot(p[0] - cx, p[1] - cy) > R + 8) continue; drawChestIcon(c, p[0], p[1], 7.4 * iconK, ch.opened); }
+  for (const ch of chests) { const p = toR(ch.x, ch.z); if (Math.hypot(p[0] - cx, p[1] - cy) > R + 8) continue; drawChestIcon(c, p[0], p[1], 7.0 * iconK, ch.opened); }
   // gates
   for (let g = 0; g < GATES_DEF.length; g++) {
     const gd = GATES_DEF[g]; const p = toR(gd.x, gd.z);
     if (Math.hypot(p[0] - cx, p[1] - cy) > R + 10) continue;
     const vx = gd.ux * Rx + gd.uz * Rz, vy = -(gd.ux * Fx + gd.uz * Fz);
-    drawGateSym(c, p[0], p[1], 7.5 * iconK, Math.atan2(vy, vx), gateShouldOpen(gd.idx));
+    drawGateSym(c, p[0], p[1], 7.0 * iconK, Math.atan2(vy, vx), gateShouldOpen(gd.idx));
   }
   // enemies (at home marker positions, with respawn arcs)
   for (const e of enemies) {
@@ -4277,15 +4277,15 @@ function drawRadar() {
     if (Math.hypot(dx, dz) > range + 3) continue;
     const p = toR(e.hx, e.hz);
     const alive = !e.dead && !e.gone && !e.inactive ? true : false;
-    if (e.isBoss) drawBossEmblem(c, p[0], p[1], 9.5 * iconK, e.bossId, alive, realTime);
-    else if (e.elite) drawEliteEmblem(c, p[0], p[1], 8.2 * iconK, alive, alive ? 1 : 0);
+    if (e.isBoss) drawBossEmblem(c, p[0], p[1], 10.5 * iconK, e.bossId, alive, realTime);
+    else if (e.elite) drawEliteEmblem(c, p[0], p[1], 9.0 * iconK, alive, alive ? 1 : 0);
     else {
       const kind = e.type === 'droid' ? 'droid' : (e.type === 'beast' ? 'beast' : 'trooper');
       const prog = alive ? 1 : (e.respawnT > 0 && e.respawnMax > 0 ? 1 - e.respawnT / e.respawnMax : 0);
-      drawMobBadge(c, p[0], p[1], 8.4 * iconK, kind, alive, prog);
+      drawMobBadge(c, p[0], p[1], 9.0 * iconK, kind, alive, prog);
     }
   }
-  drawHeroIcon(c, cx, cy, 8.6 * iconK, rotR(hero.yaw));
+  drawHeroIcon(c, cx, cy, 9.0 * iconK, rotR(hero.yaw));
   // N indicator
   { const nx = -Rz, ny = Fz; c.fillStyle = 'rgba(214,206,194,0.85)'; c.font = 'bold ' + (15 * iconK) + 'px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('N', cx + nx * (R - 11 * iconK), cy + ny * (R - 11 * iconK)); }
   c.restore();
@@ -4306,7 +4306,7 @@ function drawMap() {
   c.fillStyle = '#070709'; c.fillRect(0, 0, W, H);
   c.strokeStyle = 'rgba(94,73,49,0.20)'; c.lineWidth = 1.5;
   for (let k = 1; k <= 3; k++) { c.beginPath(); c.arc(cx, cy, R * k / 3.2, 0, TAU); c.stroke(); }
-  const zoomK = clamp(0.68 + 0.5 * mapZoom, 0.82, 1.7);
+  const zoomK = clamp(0.85 + 0.55 * mapZoom, 1.05, 2.1);
   // terrain island discs
   for (let i = 0; i < 3; i++) {
     const s = ISL[i]; const ix = T.mx(s.cx), iy = T.mz(s.cz), rr = s.r * sc;
@@ -4333,20 +4333,21 @@ function drawMap() {
       c.closePath();
       c.fillStyle = kd.fill; c.fill();
       c.setLineDash([5, 4]); c.lineWidth = 1.5; c.strokeStyle = kd.stroke; c.stroke(); c.setLineDash([]);
-      const rm = (r0 + r1) / 2;
+      // habitat label just outside the island rim, pointing at its wedge
+      const rm = s.r * sc + 13 * zoomK;
       const lx = ix + Math.cos(a) * rm, ly = iy + Math.sin(a) * rm;
       c.font = 'bold ' + Math.round(11.5 * zoomK) + 'px system-ui, -apple-system, sans-serif';
       c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.lineWidth = 3; c.strokeStyle = 'rgba(6,6,8,0.9)'; c.strokeText(kd.label, lx, ly);
+      c.lineWidth = 3.5; c.strokeStyle = 'rgba(6,6,8,0.95)'; c.strokeText(kd.label, lx, ly);
       c.fillStyle = kd.col; c.fillText(kd.label, lx, ly);
     }
-    // island name
+    // island name below its disc
     c.font = 'bold ' + Math.round(12.5 * zoomK) + 'px system-ui, -apple-system, sans-serif';
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    const ny = iy + s.r * sc * 0.74;
-    c.lineWidth = 3.5; c.strokeStyle = 'rgba(6,6,8,0.92)'; c.strokeText(s.name, ix, ny);
-    c.fillStyle = unlocked[i] ? '#d6cec2' : '#8a7a70'; c.fillText(s.name, ix, ny);
-    if (!unlocked[i]) { c.font = 'bold ' + Math.round(13 * zoomK) + 'px system-ui, sans-serif'; c.fillStyle = '#d8454c'; c.fillText('🔒', ix, iy - s.r * sc * 0.6); }
+    const ny = iy + s.r * sc + 16 * zoomK;
+    c.lineWidth = 4; c.strokeStyle = 'rgba(6,6,8,0.95)'; c.strokeText(s.name, ix, ny);
+    c.fillStyle = unlocked[i] ? '#d6cec2' : '#9a8a80'; c.fillText(s.name, ix, ny);
+    if (!unlocked[i]) { c.font = 'bold ' + Math.round(13 * zoomK) + 'px system-ui, sans-serif'; c.fillStyle = '#d8454c'; c.fillText('🔒', ix, iy - s.r * sc * 0.62); }
   }
   // bridges
   for (const b of BRIDGES) {
@@ -4360,31 +4361,31 @@ function drawMap() {
     }
   }
   // basins
-  for (const b of basins) drawBasinIcon(c, T.mx(b.x), T.mz(b.z), 11 * zoomK, realTime);
+  for (const b of basins) drawBasinIcon(c, T.mx(b.x), T.mz(b.z), 10 * zoomK, realTime);
   // crystals
-  for (const cr of crystals) drawCrystalIcon(c, T.mx(cr.x), T.mz(cr.z), 9.5 * zoomK, cr.alive, realTime);
+  for (const cr of crystals) drawCrystalIcon(c, T.mx(cr.x), T.mz(cr.z), 8.2 * zoomK, cr.alive, realTime);
   // chests
-  for (const ch of chests) drawChestIcon(c, T.mx(ch.x), T.mz(ch.z), 14 * zoomK, ch.opened);
+  for (const ch of chests) drawChestIcon(c, T.mx(ch.x), T.mz(ch.z), 11 * zoomK, ch.opened);
   // enemies (marked at their camp home so habitat + respawn arcs are readable)
   for (const e of enemies) {
     const px = T.mx(e.hx), py = T.mz(e.hz);
     const alive = !e.dead && !e.gone;
-    if (e.isBoss) drawBossEmblem(c, px, py, 17 * zoomK, e.bossId, alive, realTime);
-    else if (e.elite) drawEliteEmblem(c, px, py, 15 * zoomK, alive, alive ? 1 : 0);
+    if (e.isBoss) drawBossEmblem(c, px, py, 13.5 * zoomK, e.bossId, alive, realTime);
+    else if (e.elite) drawEliteEmblem(c, px, py, 11.0 * zoomK, alive, alive ? 1 : 0);
     else {
       const kind = e.type === 'droid' ? 'droid' : (e.type === 'beast' ? 'beast' : 'trooper');
       const prog = alive ? 1 : (e.respawnT > 0 && e.respawnMax > 0 ? 1 - e.respawnT / e.respawnMax : 0);
-      drawMobBadge(c, px, py, 16 * zoomK, kind, alive, prog);
+      drawMobBadge(c, px, py, 10.4 * zoomK, kind, alive, prog);
     }
   }
   // gates
   for (let g = 0; g < GATES_DEF.length; g++) {
     const gd = GATES_DEF[g];
     const ang = Math.atan2(gd.uz, gd.ux); // map x = world x, map y = world z
-    drawGateSym(c, T.mx(gd.x), T.mz(gd.z), 13 * zoomK, ang, gateShouldOpen(gd.idx));
+    drawGateSym(c, T.mx(gd.x), T.mz(gd.z), 10 * zoomK, ang, gateShouldOpen(gd.idx));
   }
   // hero
-  drawHeroIcon(c, T.mx(hero.x), T.mz(hero.z), 14 * zoomK, Math.atan2(Math.sin(hero.yaw), -Math.cos(hero.yaw)));
+  drawHeroIcon(c, T.mx(hero.x), T.mz(hero.z), 10.5 * zoomK, Math.atan2(Math.sin(hero.yaw), -Math.cos(hero.yaw)));
   c.restore();
   // rim + N
   c.strokeStyle = 'rgba(94,73,49,0.95)'; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.stroke();
