@@ -4292,6 +4292,22 @@ function drawRadar() {
   c.strokeStyle = 'rgba(94,73,49,0.95)'; c.lineWidth = 3.4 * iconK; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.stroke();
 }
 
+function drawMapLabel(c, text, x, y, fontPx, color) {
+  c.font = 'bold ' + Math.round(fontPx) + 'px system-ui, -apple-system, sans-serif';
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  let w = 0;
+  for (let i = 0; i < text.length; i++) { const cc = text.charCodeAt(i); w += (cc > 0x2e80 || cc === 0x1f512) ? fontPx * 1.02 : fontPx * 0.6; }
+  const padX = fontPx * 0.36, h = fontPx * 1.4;
+  c.fillStyle = 'rgba(6,6,8,0.80)';
+  rrPath(c, x - w / 2 - padX, y - h / 2, w + padX * 2, h, Math.min(5, h * 0.3)); c.fill();
+  c.strokeStyle = 'rgba(94,73,49,0.55)'; c.lineWidth = 1; c.stroke();
+  c.fillStyle = color; c.fillText(text, x, y);
+}
+function clampToMap(x, y, cx, cy, maxR) {
+  const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy);
+  if (d > maxR) { const k = maxR / d; return [cx + dx * k, cy + dy * k]; }
+  return [x, y];
+}
 function mapTransform() {
   const W = mapCanvas.width, H = mapCanvas.height;
   const cx = W / 2, cy = H / 2, R = W / 2 - 4;
@@ -4334,20 +4350,14 @@ function drawMap() {
       c.fillStyle = kd.fill; c.fill();
       c.setLineDash([5, 4]); c.lineWidth = 1.5; c.strokeStyle = kd.stroke; c.stroke(); c.setLineDash([]);
       // habitat label just outside the island rim, pointing at its wedge
-      const rm = s.r * sc + 13 * zoomK;
-      const lx = ix + Math.cos(a) * rm, ly = iy + Math.sin(a) * rm;
-      c.font = 'bold ' + Math.round(11.5 * zoomK) + 'px system-ui, -apple-system, sans-serif';
-      c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.lineWidth = 3.5; c.strokeStyle = 'rgba(6,6,8,0.95)'; c.strokeText(kd.label, lx, ly);
-      c.fillStyle = kd.col; c.fillText(kd.label, lx, ly);
+      const rm = s.r * sc + 12 * zoomK;
+      let lp = clampToMap(ix + Math.cos(a) * rm, iy + Math.sin(a) * rm, cx, cy, R - 26 * zoomK);
+      drawMapLabel(c, kd.label, lp[0], lp[1], 11.5 * zoomK, kd.col);
     }
     // island name below its disc
-    c.font = 'bold ' + Math.round(12.5 * zoomK) + 'px system-ui, -apple-system, sans-serif';
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    const ny = iy + s.r * sc + 16 * zoomK;
-    c.lineWidth = 4; c.strokeStyle = 'rgba(6,6,8,0.95)'; c.strokeText(s.name, ix, ny);
-    c.fillStyle = unlocked[i] ? '#d6cec2' : '#9a8a80'; c.fillText(s.name, ix, ny);
-    if (!unlocked[i]) { c.font = 'bold ' + Math.round(13 * zoomK) + 'px system-ui, sans-serif'; c.fillStyle = '#d8454c'; c.fillText('🔒', ix, iy - s.r * sc * 0.62); }
+    let np = clampToMap(ix, iy + s.r * sc + 15 * zoomK, cx, cy, R - 16 * zoomK);
+    drawMapLabel(c, s.name, np[0], np[1], 12.5 * zoomK, unlocked[i] ? '#d6cec2' : '#9a8a80');
+    if (!unlocked[i]) drawMapLabel(c, '🔒', ix, iy - s.r * sc * 0.62, 13 * zoomK, '#d8454c');
   }
   // bridges
   for (const b of BRIDGES) {
