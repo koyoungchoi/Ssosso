@@ -2634,13 +2634,13 @@ for (let g = 0; g < BRIDGES.length; g++) addGate(g);
    ============================================================ */
 const WIND_STATS = { wallCols: 0, wallChunks: 0, arches: 0, ribbons: 0, byIsland: [] };
 const WALL_STYLE = [
-  { geo: 'rock', pal: [0x2b3f55, 0x3f5a75, 0x1e2d3e], h: [2.5, 4.2], arch: null },          // Hoth · ice cliff maze
-  { geo: 'rock', pal: [0x4a3420, 0x5c4228, 0x332414], h: [2.0, 3.4], arch: 'sand' },          // Tatooine · sandstone canyon
-  { geo: 'root', pal: [0x22331f, 0x2f4529, 0x172413], h: [2.6, 4.4], arch: 'wood' },          // Endor · giant root corridors
-  { geo: 'box', pal: [0x232833, 0x30374a, 0x161a22], h: [2.4, 3.6], arch: 'steel' },          // Coruscant · alley walls
-  { geo: 'root', pal: [0x1c332b, 0x2a4a3c, 0x132520], h: [2.2, 3.6], arch: 'wood' },          // Kashyyyk · mossy roots
-  { geo: 'box', pal: [0x2c313a, 0x3c424e, 0x1b1f26], h: [2.6, 3.8], arch: 'steel' },          // Death Star · bulkheads
-  { geo: 'rock', pal: [0x241c1e, 0x33272a, 0x140f11], h: [2.4, 4.2], arch: 'basalt' }         // Mustafar · basalt ridges
+  { geo: 'rock', pal: [0x2b3f55, 0x3f5a75, 0x1e2d3e], h: [2.0, 3.1], arch: null },          // Hoth · ice cliff maze
+  { geo: 'rock', pal: [0x4a3420, 0x5c4228, 0x332414], h: [1.7, 2.7], arch: 'sand' },          // Tatooine · sandstone canyon
+  { geo: 'root', pal: [0x22331f, 0x2f4529, 0x172413], h: [2.2, 3.4], arch: 'wood' },          // Endor · giant root corridors
+  { geo: 'box', pal: [0x232833, 0x30374a, 0x161a22], h: [2.0, 2.9], arch: 'steel' },          // Coruscant · alley walls
+  { geo: 'root', pal: [0x1c332b, 0x2a4a3c, 0x132520], h: [1.9, 2.9], arch: 'wood' },          // Kashyyyk · mossy roots
+  { geo: 'box', pal: [0x2c313a, 0x3c424e, 0x1b1f26], h: [2.1, 3.0], arch: 'steel' },          // Death Star · bulkheads
+  { geo: 'rock', pal: [0x241c1e, 0x33272a, 0x140f11], h: [2.0, 3.2], arch: 'basalt' }         // Mustafar · basalt ridges
 ];
 function makeCliffGeo(kind) {
   let geo;
@@ -2666,7 +2666,7 @@ function wallAllowed(i, path, px, pz) {
   if (d > outlineR(i, Math.atan2(dx, dz)) - 4.5) return false;            // coastal cliff takes over
   const wp = clampWalkable(px, pz); if (Math.hypot(wp[0] - px, wp[1] - pz) > 0.05) return false;
   if (groundH(px, pz) > 3.2) return false;                                 // rim cliff already walls this
-  if (d < HUB_R[i] + 2.2) return false;                                    // hub plaza open
+  if (d < HUB_R[i] + 5.0) return false;                                    // hub plaza open ring
   for (const z of ZONES[i]) if (Math.hypot(px - z.x, pz - z.z) < z.rad * 0.95) return false;
   const bp = BOSS_POSTS[i]; if (Math.hypot(px - bp.x, pz - bp.z) < 14.2) return false;
   for (const mo of MOUTHS) if (mo.isl === i && Math.hypot(px - mo.x, pz - mo.z) < 9.5) return false;
@@ -2695,9 +2695,9 @@ function wallAllowed(i, path, px, pz) {
           if (!wallAllowed(i, path, px, pz)) continue;
           const key = Math.round(px * 2.2) + ',' + Math.round(pz * 2.2);
           if (occ.has(key)) continue; occ.add(key);
-          addCol(px, pz, 1.05); cols++;
+          addCol(px, pz, 0.92); cols++;
           const hgt = style.h[0] + (style.h[1] - style.h[0]) * rng();
-          items.push({ x: px, z: pz, y: groundH(px, pz), h: hgt, s: 1.5 + rng() * 0.75, ry: rng() * TAU, c: style.pal[Math.floor(rng() * style.pal.length)] });
+          items.push({ x: px, z: pz, y: groundH(px, pz), h: hgt, s: 0.95 + rng() * 0.42, ry: rng() * TAU, c: style.pal[Math.floor(rng() * style.pal.length)] });
         }
       }
     }
