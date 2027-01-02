@@ -2022,7 +2022,7 @@ function addHoloBoard(pg, x, z, ry, col) {
 
 /* ---------- stage world assembly (v3: 7 island territories · boss arenas · elite dens · tower portal) ---------- */
 const zoneLandmarks = [];
-const TOWER_PORTAL = WP(0, 100, 36);
+const TOWER_PORTAL = (() => { const p = WP(0, 100, 36); return { x: p[0], z: p[1] }; })();
 function zPt(z, a, b) { const ld = localDir(z.island, z.deg); const tx = -ld[1], tz = ld[0]; return [z.x + ld[0] * a + tx * b, z.z + ld[1] * a + tz * b]; }
 function zYawOut(z) { const ld = localDir(z.island, z.deg); return Math.atan2(ld[0], ld[1]); }
 function landmarkGroup(pg, i, z) { const g = new THREE.Group(); g.position.set(z.x, groundH(z.x, z.z), z.z); pg.add(g); zoneLandmarks.push({ island: i, k: z.k, feature: z.feature, label: z.label, short: z.short, x: z.x, z: z.z, rad: z.rad, g }); return g; }
@@ -2230,10 +2230,10 @@ function buildFeature(pg, i, z) {
   addCrate(pg[0], -5.6, groundH(-5.6, 8.4), 8.4, 1.0, 0.3); addCrate(pg[0], -6.6, groundH(-6.6, 9.2), 9.2, 0.85, -0.2); addBarrel(pg[0], 6.0, groundH(6.0, 8.8), 8.8, true);
   addRuinArch(pg[0], -16.5, 3.5, 1.2, 1.05, MAT2.stone); addRuinArch(pg[0], 17.0, -2.5, -1.0, 0.95, MAT2.stone);
   { // 🗼 boss tower portal (Hoth deg 100 r 36)
-    const tp = TOWER_PORTAL; addRuinArch(pg[0], tp[0], tp[1], Math.atan2(tp[0], tp[1]) + Math.PI / 2, 1.5, MAT2.ironDark);
-    addBrazier(pg[0], tp[0] - 3.0, tp[1] + 1.5, 0xff7a3a, true); addBrazier(pg[0], tp[0] + 3.0, tp[1] - 1.5, 0xff7a3a, true);
-    const ring = disc(pg[0], new THREE.RingGeometry(1.6, 2.1, 30), FXM.runeOrange, tp[0], groundH(tp[0], tp[1]) + 0.1, tp[1]); ring.material = new THREE.MeshBasicMaterial({ color: 0xff7a3a, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }); ring.scale.set(1, 1, 1);
-    lightSources.push({ x: tp[0], y: groundH(tp[0], tp[1]) + 2.2, z: tp[1], color: 0xff8a4a, intensity: 20, range: 14 });
+    const tp = TOWER_PORTAL; addRuinArch(pg[0], tp.x, tp.z, Math.atan2(tp.x, tp.z) + Math.PI / 2, 1.5, MAT2.ironDark);
+    addBrazier(pg[0], tp.x - 3.0, tp.z + 1.5, 0xff7a3a, true); addBrazier(pg[0], tp.x + 3.0, tp.z - 1.5, 0xff7a3a, true);
+    const ring = disc(pg[0], new THREE.RingGeometry(1.6, 2.1, 30), FXM.runeOrange, tp.x, groundH(tp.x, tp.z) + 0.1, tp.z); ring.material = new THREE.MeshBasicMaterial({ color: 0xff7a3a, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }); ring.scale.set(1, 1, 1);
+    lightSources.push({ x: tp.x, y: groundH(tp.x, tp.z) + 2.2, z: tp.z, color: 0xff8a4a, intensity: 20, range: 14 });
   }
   /* outer islands' hub plazas */
   for (let i = 1; i < MAIN_N; i++) {
@@ -3505,6 +3505,8 @@ function loadInv() {
         for (const sl of ['weapon', 'helmet', 'shield', 'amulet']) { const it = inv.equip[sl] ? itemByUid(inv.equip[sl]) : null; if (!it || it.kind !== sl) inv.equip[sl] = 0; }
         if (!inv.equip.weapon) { const w = bestWeaponOf('saber') || inv.items.find(i => i.kind === 'weapon'); if (w) inv.equip.weapon = w.uid; }
         for (let i = 0; i < 3; i++) if (inv.sockets[i] && !cryByUid(inv.sockets[i])) inv.sockets[i] = 0;
+        if (!(inv.fp > 0)) inv.fp = 3;
+        if (!(inv.credits > 0)) inv.credits = 60;
         if (inv.items.length) return;
       }
     }
@@ -3785,7 +3787,7 @@ function renderInvDetail() {
   const needC = itemUpCopies(it), needF = itemUpFrag(it);
   if ((it.star || 0) >= MAX_LV) { dUp.textContent = '진화 최대 ★15'; dUp.className = 'no'; btnUp.disabled = true; btnUp.textContent = '진화 MAX'; }
   else if (it.copies >= needC && inv.shards >= needF) { dUp.textContent = '사본 ' + it.copies + '/' + needC + ' · 파편 ◆' + needF + ' — 진화 가능!'; dUp.className = 'ok'; btnUp.disabled = false; btnUp.textContent = '진화 ★' + (it.star || 0) + '→★' + ((it.star || 0) + 1); }
-  else { dUp.textContent = '사본 ' + it.copies + '/' + needC + ' · 파편 ◆' + inv.shards + '/' + needF + ' 부족'; dUp.className = 'no'; btnUp.disabled = true; btnUp.textContent = '진화 재료 부족'; }
+  else { const lack = (it.copies < needC ? '사본 ' + it.copies + '/' + needC + ' 부족' : '사본 ' + it.copies + '/' + needC) + ' · ' + (inv.shards < needF ? '파편 ◆' + inv.shards + '/' + needF + ' 부족' : '파편 ◆' + inv.shards + '/' + needF); dUp.textContent = lack; dUp.className = 'no'; btnUp.disabled = true; btnUp.textContent = it.copies < needC ? '사본 부족' : '파편 부족'; }
   btnDis.disabled = false; btnDis.textContent = '분해 +' + disValue(it) + '◆';
 }
 const UNIQ_TEXT = {
