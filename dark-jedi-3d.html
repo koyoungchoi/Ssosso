@@ -2945,10 +2945,13 @@ function drawMap() {
     c.beginPath(); c.moveTo(0, -12); c.lineTo(8, 9); c.lineTo(0, 4.5); c.lineTo(-8, 9); c.closePath(); c.fill(); c.stroke();
     c.restore();
   }
-  // legend on bottom right corner
-  c.font = '11px system-ui, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'bottom';
-  c.fillStyle = 'rgba(210,225,240,0.7)';
-  c.fillText('◆빨강 관문수호자  ◆주황 정예  ●흰색 적  ●청록 카이버  ✚초록 박타  ■금색 상자', W - 10, H - 5);
+  // legend & progress on bottom/top corners
+  const openedN = chests.reduce((n, ch) => n + (ch.opened ? 1 : 0), 0);
+  c.font = 'bold 13px system-ui, -apple-system, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'top';
+  c.fillStyle = '#ffd77a'; c.fillText('상자 ' + openedN + '/3 · 처치 ' + kills, W - 10, 10);
+  c.font = '10px system-ui, -apple-system, sans-serif'; c.textAlign = 'right'; c.textBaseline = 'bottom';
+  c.fillStyle = 'rgba(210,225,240,0.72)';
+  c.fillText('◆관문수호자 ◆정예 ●적 ●카이버 ✚박타 ■상자', W - 10, H - 5);
 }
 
 /* ---------- UI loop ---------- */
