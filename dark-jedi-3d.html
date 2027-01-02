@@ -2378,7 +2378,7 @@ const coreM = new THREE.MeshStandardMaterial({ color: 0x0b2a33, emissive: 0x38d8
 const heroG = new THREE.Group(); scene.add(heroG);
 const heroRig = new THREE.Group(); heroG.add(heroRig);
 // light-side hero light pool (parts the darkness around the Jedi)
-const heroLight = new THREE.PointLight(0xbcd4ff, 55, 17, 2);
+const heroLight = new THREE.PointLight(0xbcd4ff, 80, 22, 2);
 heroLight.position.set(0, 2.5, 0.3); heroG.add(heroLight);
 
 function makeHeroLeg(side) {
@@ -2395,7 +2395,7 @@ const legL = makeHeroLeg(1), legR = makeHeroLeg(-1);
 let skirt, tunicSkirt;
 {
   // flowing open-front robe skirt (curved cloth with soft irregular hem)
-  const skirtGeo = new THREE.CylinderGeometry(0.33, 0.78, 0.9, 16, 4, true, 0.5, TAU - 1.0);
+  const skirtGeo = new THREE.CylinderGeometry(0.31, 0.5, 0.66, 16, 4, true, 0.55, TAU - 1.1);
   const p = skirtGeo.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const y = p.getY(i), a = Math.atan2(p.getX(i), p.getZ(i));
@@ -2406,10 +2406,10 @@ let skirt, tunicSkirt;
     }
   }
   skirtGeo.computeVertexNormals();
-  skirt = mesh(heroRig, skirtGeo, robeM, 0, 0.95, 0);
+  skirt = mesh(heroRig, skirtGeo, robeM, 0, 0.83, 0);
   // short tan inner tunic skirt showing through the robe's open front
-  const tsGeo = new THREE.CylinderGeometry(0.27, 0.36, 0.5, 12, 2, true);
-  tunicSkirt = mesh(heroRig, tsGeo, tunicDkM, 0, 0.9, 0);
+  const tsGeo = new THREE.CylinderGeometry(0.255, 0.33, 0.5, 12, 2, true);
+  tunicSkirt = mesh(heroRig, tsGeo, tunicDkM, 0, 0.86, 0);
 }
 const torso = new THREE.Group(); torso.position.set(0, 0.98, 0); heroRig.add(torso);
 {
@@ -2459,7 +2459,7 @@ const headG = new THREE.Group(); headG.position.set(0, 0.62, 0); torso.add(headG
 }
 let capePivot;
 {
-  const capeGeo = new THREE.PlaneGeometry(0.8, 1.12, 5, 7);
+  const capeGeo = new THREE.PlaneGeometry(0.68, 1.0, 5, 7);
   const p = capeGeo.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const y = p.getY(i), t = 0.5 - y;
@@ -5282,19 +5282,19 @@ function updateBoltLights() { for (const l of boltLights) l.intensity = 0; for (
 
 /* ---------- BIOMES (8 islands) & FX / world ---------- */
 const BIOMES = [
-  { bg: 0x04070c, fog: 0x070a10, dens: 0.022, top: 0x020306, mid: 0x0a1018, bot: 0x04060a, hemiS: 0x4a6388, hemiG: 0x070a0f, hemiI: 0.42, amb: 0x1a2434, ambI: 0.22, moonC: 0xa9c0ec, moonI: 1.9, rimC: 0x6f8fd0, rimI: 0.55, heroC: 0xbcd4ff, heroI: 58 },
-  { bg: 0x0b0704, fog: 0x0f0906, dens: 0.022, top: 0x050201, mid: 0x2a1408, bot: 0x0a0604, hemiS: 0x96633a, hemiG: 0x140b05, hemiI: 0.44, amb: 0x30200f, ambI: 0.24, moonC: 0xffc48a, moonI: 2.0, rimC: 0xff8a45, rimI: 0.65, heroC: 0xffd0a0, heroI: 56 },
-  { bg: 0x030a06, fog: 0x06120b, dens: 0.026, top: 0x010402, mid: 0x0c2416, bot: 0x030805, hemiS: 0x3f7a4c, hemiG: 0x06100a, hemiI: 0.44, amb: 0x12261a, ambI: 0.24, moonC: 0x9fe0b0, moonI: 1.7, rimC: 0x4faf72, rimI: 0.6, heroC: 0xc0e8c8, heroI: 56 },
-  { bg: 0x04050c, fog: 0x070a18, dens: 0.020, top: 0x020208, mid: 0x0c1030, bot: 0x04040c, hemiS: 0x4a4f9e, hemiG: 0x08080f, hemiI: 0.44, amb: 0x1a1c3c, ambI: 0.26, moonC: 0x9fb0ff, moonI: 1.8, rimC: 0xb07dff, rimI: 0.7, heroC: 0xc8d4ff, heroI: 58 },
-  { bg: 0x03100b, fog: 0x061a12, dens: 0.030, top: 0x010605, mid: 0x0a261e, bot: 0x030908, hemiS: 0x2f7a6a, hemiG: 0x06100c, hemiI: 0.42, amb: 0x10251f, ambI: 0.24, moonC: 0x8fd8c0, moonI: 1.5, rimC: 0x3fc0a0, rimI: 0.55, heroC: 0xb0f0e0, heroI: 54 },
-  { bg: 0x05060a, fog: 0x0a0c14, dens: 0.017, top: 0x020204, mid: 0x141824, bot: 0x04050a, hemiS: 0x5a6478, hemiG: 0x08090c, hemiI: 0.46, amb: 0x1e222c, ambI: 0.26, moonC: 0xdfe8ff, moonI: 2.0, rimC: 0x8fa4c8, rimI: 0.6, heroC: 0xd8e0ff, heroI: 58 },
-  { bg: 0x060303, fog: 0x0b0404, dens: 0.026, top: 0x030101, mid: 0x1a0705, bot: 0x070202, hemiS: 0x7a4030, hemiG: 0x0e0605, hemiI: 0.42, amb: 0x301410, ambI: 0.24, moonC: 0xff9a70, moonI: 1.6, rimC: 0xff5a2a, rimI: 0.6, heroC: 0xffb088, heroI: 54 },
-  { bg: 0x07040a, fog: 0x0d0714, dens: 0.024, top: 0x030105, mid: 0x180a26, bot: 0x05030a, hemiS: 0x5a3a7a, hemiG: 0x0c060c, hemiI: 0.42, amb: 0x241436, ambI: 0.24, moonC: 0xd0a8ff, moonI: 1.6, rimC: 0xa050ff, rimI: 0.6, heroC: 0xd8c0ff, heroI: 56 }
+  { bg: 0x04070c, fog: 0x070a10, dens: 0.022, top: 0x020306, mid: 0x0a1018, bot: 0x04060a, hemiS: 0x4a6388, hemiG: 0x070a0f, hemiI: 0.57, amb: 0x1a2434, ambI: 0.28, moonC: 0xa9c0ec, moonI: 2.28, rimC: 0x6f8fd0, rimI: 0.55, heroC: 0xbcd4ff, heroI: 84.1 },
+  { bg: 0x0b0704, fog: 0x0f0906, dens: 0.022, top: 0x050201, mid: 0x2a1408, bot: 0x0a0604, hemiS: 0x96633a, hemiG: 0x140b05, hemiI: 0.59, amb: 0x30200f, ambI: 0.3, moonC: 0xffc48a, moonI: 2.4, rimC: 0xff8a45, rimI: 0.65, heroC: 0xffd0a0, heroI: 81.2 },
+  { bg: 0x030a06, fog: 0x06120b, dens: 0.026, top: 0x010402, mid: 0x0c2416, bot: 0x030805, hemiS: 0x3f7a4c, hemiG: 0x06100a, hemiI: 0.59, amb: 0x12261a, ambI: 0.3, moonC: 0x9fe0b0, moonI: 2.04, rimC: 0x4faf72, rimI: 0.6, heroC: 0xc0e8c8, heroI: 81.2 },
+  { bg: 0x04050c, fog: 0x070a18, dens: 0.020, top: 0x020208, mid: 0x0c1030, bot: 0x04040c, hemiS: 0x4a4f9e, hemiG: 0x08080f, hemiI: 0.59, amb: 0x1a1c3c, ambI: 0.33, moonC: 0x9fb0ff, moonI: 2.16, rimC: 0xb07dff, rimI: 0.7, heroC: 0xc8d4ff, heroI: 84.1 },
+  { bg: 0x03100b, fog: 0x061a12, dens: 0.030, top: 0x010605, mid: 0x0a261e, bot: 0x030908, hemiS: 0x2f7a6a, hemiG: 0x06100c, hemiI: 0.57, amb: 0x10251f, ambI: 0.3, moonC: 0x8fd8c0, moonI: 1.8, rimC: 0x3fc0a0, rimI: 0.55, heroC: 0xb0f0e0, heroI: 78.3 },
+  { bg: 0x05060a, fog: 0x0a0c14, dens: 0.017, top: 0x020204, mid: 0x141824, bot: 0x04050a, hemiS: 0x5a6478, hemiG: 0x08090c, hemiI: 0.62, amb: 0x1e222c, ambI: 0.33, moonC: 0xdfe8ff, moonI: 2.4, rimC: 0x8fa4c8, rimI: 0.6, heroC: 0xd8e0ff, heroI: 84.1 },
+  { bg: 0x060303, fog: 0x0b0404, dens: 0.026, top: 0x030101, mid: 0x1a0705, bot: 0x070202, hemiS: 0x7a4030, hemiG: 0x0e0605, hemiI: 0.57, amb: 0x301410, ambI: 0.3, moonC: 0xff9a70, moonI: 1.92, rimC: 0xff5a2a, rimI: 0.6, heroC: 0xffb088, heroI: 78.3 },
+  { bg: 0x07040a, fog: 0x0d0714, dens: 0.024, top: 0x030105, mid: 0x180a26, bot: 0x05030a, hemiS: 0x5a3a7a, hemiG: 0x0c060c, hemiI: 0.57, amb: 0x241436, ambI: 0.3, moonC: 0xd0a8ff, moonI: 1.92, rimC: 0xa050ff, rimI: 0.6, heroC: 0xd8c0ff, heroI: 81.2 }
 ];
 const WX_W = [ // per island: [snow, dust, ember, spore, spark]
   [1, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0.2, 0, 1, 0], [0, 0, 0, 0, 1], [0, 0.5, 0, 0.6, 0], [0, 0, 0, 0, 1], [0, 0, 1, 0, 0], [0, 0, 0, 0.3, 0.6]
 ];
-const curBio = { bg: new THREE.Color(), fog: new THREE.Color(), top: new THREE.Color(), mid: new THREE.Color(), bot: new THREE.Color(), hemiS: new THREE.Color(), hemiG: new THREE.Color(), amb: new THREE.Color(), moonC: new THREE.Color(), rimC: new THREE.Color(), heroC: new THREE.Color(), dens: 0.022, hemiI: 0.42, ambI: 0.22, moonI: 1.8, rimI: 0.55, heroI: 56 };
+const curBio = { bg: new THREE.Color(), fog: new THREE.Color(), top: new THREE.Color(), mid: new THREE.Color(), bot: new THREE.Color(), hemiS: new THREE.Color(), hemiG: new THREE.Color(), amb: new THREE.Color(), moonC: new THREE.Color(), rimC: new THREE.Color(), heroC: new THREE.Color(), dens: 0.022, hemiI: 0.57, ambI: 0.28, moonI: 2.16, rimI: 0.55, heroI: 81.2 };
 const _ca = new THREE.Color(), _tgtC = new THREE.Color();
 const BIOME_SETS = ['bg', 'fog', 'top', 'mid', 'bot', 'hemiS', 'hemiG', 'amb', 'moonC', 'rimC', 'heroC'];
 const _wx = [0, 0, 0, 0, 0];
